@@ -1,0 +1,38 @@
+name: Add site images
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the three photos
+        run: |
+          mkdir -p images
+          base="https://pebble-and-pour-demo-84wbzn-preview.freebuff.site/images"
+          for f in hero room pastries; do
+            if [ ! -s "images/$f.webp" ]; then
+              curl -fsSL "$base/$f.webp" -o "images/$f.webp"
+            fi
+          done
+          ls -la images
+
+      - name: Commit the photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images
+          if git diff --cached --quiet; then
+            echo "No new photos to commit."
+          else
+            git commit -m "Add site photos"
+            git push
+          fi
